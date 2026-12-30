@@ -1,0 +1,185 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && (
+          request.auth.token.email == 'tmoneycpt@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isValidSafeUrl(url) {
+      return url is string
+        && url.size() >= 1
+        && url.size() <= 500
+        && (
+          url.matches('^https://.+')
+          || url.matches('^http://.+')
+          || url.matches('^/src/assets/.+')
+        );
+    }
+
+    function isValidPhone(phone) {
+      return phone is string
+        && phone.size() >= 7
+        && phone.size() <= 24
+        && phone.matches('^\\+?[0-9\\s\\-]{7,24}$');
+    }
+
+    function isValidVehicle(data) {
+      return data.keys().hasAll([
+          'id', 'dealershipName', 'dealershipStory', 'dealershipWhatsApp',
+          'make', 'model', 'year', 'price', 'mileage', 'transmission',
+          'fuelType', 'codeStatus', 'previousOwners', 'serviceHistory',
+          'licenceDiscValidUntil', 'imageUrl', 'status', 'drSpannerReady',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'dealershipName', 'dealershipStory', 'dealershipWhatsApp',
+          'make', 'model', 'year', 'price', 'mileage', 'transmission',
+          'fuelType', 'codeStatus', 'previousOwners', 'serviceHistory',
+          'licenceDiscValidUntil', 'imageUrl', 'interiorImageUrl',
+          'status', 'drSpannerReady', 'drSpannerExportedAt',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && data.dealershipName is string && data.dealershipName.size() >= 2 && data.dealershipName.size() <= 100
+        && data.dealershipStory is string && data.dealershipStory.size() >= 10 && data.dealershipStory.size() <= 2000
+        && isValidPhone(data.dealershipWhatsApp)
+        && data.make is string && data.make.size() >= 1 && data.make.size() <= 60
+        && data.model is string && data.model.size() >= 1 && data.model.size() <= 120
+        && data.year is int && data.year >= 1980 && data.year <= 2030
+        && data.price is number && data.price >= 1000 && data.price <= 50000000
+        && data.mileage is number && data.mileage >= 0 && data.mileage <= 2000000
+        && data.transmission is string && data.transmission.size() >= 2 && data.transmission.size() <= 40
+        && data.fuelType is string && data.fuelType.size() >= 2 && data.fuelType.size() <= 30
+        && data.codeStatus is string && data.codeStatus.size() >= 2 && data.codeStatus.size() <= 120
+        && data.previousOwners is int && data.previousOwners >= 0 && data.previousOwners <= 20
+        && data.serviceHistory is string && data.serviceHistory.size() >= 2 && data.serviceHistory.size() <= 200
+        && data.licenceDiscValidUntil is string && data.licenceDiscValidUntil.size() >= 4 && data.licenceDiscValidUntil.size() <= 40
+        && isValidSafeUrl(data.imageUrl)
+        && (!('interiorImageUrl' in data) || data.interiorImageUrl == '' || isValidSafeUrl(data.interiorImageUrl))
+        && data.status in ['Available', 'Reserved', 'Sold']
+        && data.drSpannerReady is bool
+        && (!('drSpannerExportedAt' in data) || (data.drSpannerExportedAt is string && data.drSpannerExportedAt.size() <= 40))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFinanceSnapshot(snap) {
+      return snap is map
+        && snap.keys().hasAll(['deposit', 'tradeIn', 'termMonths', 'interestRate', 'estimatedMonthly'])
+        && snap.keys().hasOnly(['deposit', 'tradeIn', 'termMonths', 'interestRate', 'estimatedMonthly'])
+        && snap.deposit is number && snap.deposit >= 0 && snap.deposit <= 50000000
+        && snap.tradeIn is number && snap.tradeIn >= 0 && snap.tradeIn <= 50000000
+        && snap.termMonths in [48, 60, 72]
+        && snap.interestRate is number && snap.interestRate >= 0 && snap.interestRate <= 40
+        && snap.estimatedMonthly is number && snap.estimatedMonthly >= 0 && snap.estimatedMonthly <= 5000000;
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll([
+          'id', 'vehicleId', 'vehicleSummary', 'buyerName', 'whatsappNumber',
+          'preferredContactTime', 'financeSnapshot', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'vehicleId', 'vehicleSummary', 'buyerName', 'whatsappNumber',
+          'preferredContactTime', 'financeSnapshot', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.id)
+        && isValidId(data.vehicleId)
+        && data.vehicleSummary is string && data.vehicleSummary.size() >= 2 && data.vehicleSummary.size() <= 160
+        && data.buyerName is string && data.buyerName.size() >= 2 && data.buyerName.size() <= 100
+        && isValidPhone(data.whatsappNumber)
+        && data.preferredContactTime is string && data.preferredContactTime.size() >= 2 && data.preferredContactTime.size() <= 80
+        && isValidFinanceSnapshot(data.financeSnapshot)
+        && data.status in ['New', 'Contacted']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Admin role marker collection (managed out-of-band in Firebase Console)
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // Vehicles: publicly readable (zero PII) so QR buyers never hit a login gate; admin-only writes
+    match /vehicles/{vehicleId} {
+      allow get: if isValidId(vehicleId);
+      allow list: if resource.data.status in ['Available', 'Reserved', 'Sold'];
+      allow create: if isAdmin()
+        && isValidId(vehicleId)
+        && isValidVehicle(incoming())
+        && incoming().id == vehicleId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(vehicleId)
+        && isValidVehicle(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'dealershipName', 'dealershipStory', 'dealershipWhatsApp',
+          'make', 'model', 'year', 'price', 'mileage', 'transmission',
+          'fuelType', 'codeStatus', 'previousOwners', 'serviceHistory',
+          'licenceDiscValidUntil', 'imageUrl', 'interiorImageUrl',
+          'status', 'drSpannerReady', 'drSpannerExportedAt', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(vehicleId);
+    }
+
+    // Leads: public buyers may submit New leads for existing vehicles; ONLY admins may read, update, or delete (PII protected)
+    match /leads/{leadId} {
+      allow get: if isAdmin() && isValidId(leadId);
+      allow list: if isAdmin() && resource.data.status in ['New', 'Contacted'];
+      allow create: if isValidId(leadId)
+        && isValidLead(incoming())
+        && incoming().id == leadId
+        && incoming().status == 'New'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/vehicles/$(incoming().vehicleId));
+      allow update: if isAdmin()
+        && isValidId(leadId)
+        && isValidLead(incoming())
+        && incoming().id == existing().id
+        && incoming().vehicleId == existing().vehicleId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(leadId);
+    }
+  }
+}

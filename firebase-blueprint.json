@@ -1,0 +1,262 @@
+{
+  "entities": {
+    "Vehicle": {
+      "title": "Vehicle",
+      "description": "A dealership vehicle listing displayed on its public QR code landing page and managed by the admin.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique vehicle slug/ID used in /v/:vehicleId."
+        },
+        "dealershipName": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 2,
+          "description": "Name of the partner dealership."
+        },
+        "dealershipStory": {
+          "type": "string",
+          "maxLength": 2000,
+          "minLength": 10,
+          "description": "Heritage story and buying promise used to ground the AI sales assistant."
+        },
+        "dealershipWhatsApp": {
+          "type": "string",
+          "maxLength": 24,
+          "minLength": 7,
+          "pattern": "^\\+?[0-9\\s\\-]{7,24}$",
+          "description": "Dealership WhatsApp contact number in international format."
+        },
+        "make": {
+          "type": "string",
+          "maxLength": 60,
+          "minLength": 1,
+          "description": "Vehicle manufacturer."
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 120,
+          "minLength": 1,
+          "description": "Vehicle model and trim."
+        },
+        "year": {
+          "type": "integer",
+          "description": "Model year (1980 to 2030)."
+        },
+        "price": {
+          "type": "number",
+          "description": "Retail price in South African Rand (ZAR)."
+        },
+        "mileage": {
+          "type": "number",
+          "description": "Odometer reading in kilometres."
+        },
+        "transmission": {
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 2,
+          "description": "Gearbox type (e.g. DSG Automatic, Manual)."
+        },
+        "fuelType": {
+          "type": "string",
+          "maxLength": 30,
+          "minLength": 2,
+          "description": "Fuel type (e.g. Petrol, Diesel, Hybrid, Electric)."
+        },
+        "codeStatus": {
+          "type": "string",
+          "maxLength": 120,
+          "minLength": 2,
+          "description": "South African eNATIS registration code status (e.g. Code 2 - Clean / Accident-Free)."
+        },
+        "previousOwners": {
+          "type": "integer",
+          "description": "Number of previous registered owners."
+        },
+        "serviceHistory": {
+          "type": "string",
+          "maxLength": 200,
+          "minLength": 2,
+          "description": "Service history summary."
+        },
+        "licenceDiscValidUntil": {
+          "type": "string",
+          "maxLength": 40,
+          "minLength": 4,
+          "description": "Licence disc expiry date (YYYY-MM-DD or display string)."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "minLength": 1,
+          "description": "Primary exterior photograph URL."
+        },
+        "interiorImageUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Optional interior cockpit photograph URL."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Available", "Reserved", "Sold"],
+          "description": "Current sale availability status."
+        },
+        "drSpannerReady": {
+          "type": "boolean",
+          "description": "Whether the vehicle qualifies for the free Dr. Spanner post-sale handover."
+        },
+        "drSpannerExportedAt": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional ISO timestamp recording when the vehicle was exported to Dr. Spanner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "dealershipName",
+        "dealershipStory",
+        "dealershipWhatsApp",
+        "make",
+        "model",
+        "year",
+        "price",
+        "mileage",
+        "transmission",
+        "fuelType",
+        "codeStatus",
+        "previousOwners",
+        "serviceHistory",
+        "licenceDiscValidUntil",
+        "imageUrl",
+        "status",
+        "drSpannerReady",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Lead": {
+      "title": "Lead",
+      "description": "An after-hours buyer enquiry submitted from a vehicle QR page with a finance calculation snapshot.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique lead document ID."
+        },
+        "vehicleId": {
+          "type": "string",
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "ID of the vehicle the buyer enquired about."
+        },
+        "vehicleSummary": {
+          "type": "string",
+          "maxLength": 160,
+          "minLength": 2,
+          "description": "Display summary of the vehicle (e.g. 2021 VW Polo 1.0 TSI Comfortline DSG)."
+        },
+        "buyerName": {
+          "type": "string",
+          "maxLength": 100,
+          "minLength": 2,
+          "description": "Full name of the prospective buyer."
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "maxLength": 24,
+          "minLength": 7,
+          "pattern": "^\\+?[0-9\\s\\-]{7,24}$",
+          "description": "Buyer WhatsApp phone number."
+        },
+        "preferredContactTime": {
+          "type": "string",
+          "maxLength": 80,
+          "minLength": 2,
+          "description": "Buyer preferred time window to be contacted."
+        },
+        "financeSnapshot": {
+          "type": "object",
+          "description": "Snapshot of the buyer's finance calculator inputs and estimated monthly repayment in ZAR."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Contacted"],
+          "description": "Follow-up status managed by the admin."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-modified timestamp."
+        }
+      },
+      "required": [
+        "id",
+        "vehicleId",
+        "vehicleSummary",
+        "buyerName",
+        "whatsappNumber",
+        "preferredContactTime",
+        "financeSnapshot",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Allowlisted administrator account marker document.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "minLength": 5,
+          "description": "Admin Google email address."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Assigned role."
+        }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/vehicles/{vehicleId}": {
+      "schema": { "$ref": "#/entities/Vehicle" },
+      "description": "Publicly readable dealership vehicles; admin-only writes."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Publicly submittable buyer leads with PII; admin-only reads, updates, and deletes."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Read-only admin role marker documents managed outside client SDKs."
+    }
+  }
+}
